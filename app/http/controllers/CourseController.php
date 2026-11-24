@@ -5,16 +5,34 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreCourseRequest;
 use App\Http\Requests\UpdateCourseRequest;
 use App\Models\Course;
+use Illuminate\Http\Request; // Tambahan untuk Search & Filter
 
 class CourseController extends Controller
 {
     /**
-     * Menampilkan daftar semua kursus.
+     * Menampilkan daftar semua kursus dengan fitur Search, Filter, & Pagination.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $courses = Course::latest()->get();
-        return view('courses.index', compact('courses'));
+        $search = trim((string) $request->query('q'));
+        $status = trim((string) $request->query('status'));
+        $allowedStatuses = ['open', 'closed', 'draft'];
+
+        $courses = Course::query()
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('code', 'like', '%' . $search . '%')
+                      ->orWhere('name', 'like', '%' . $search . '%');
+                });
+            })
+            ->when(in_array($status, $allowedStatuses, true), function ($query) use ($status) {
+                $query->where('status', $status);
+            })
+            ->orderBy('name')
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('courses.index', compact('courses', 'search', 'status'));
     }
 
     /**
