@@ -4,15 +4,25 @@
         <p class="mb-3" style="font-size: 14px;">Belajar Teknologi, Bangun Masa Depan</p>
     </div>
     
-    <nav style="background-color: #172554; padding: 12px 0;">
-        <div class="container d-flex justify-content-center gap-4 flex-nowrap overflow-auto" style="font-size: 14px;">
+    <nav style="background-color: #172554; padding: 15px 0;">
+        <div class="container d-flex justify-content-center flex-wrap gap-3" style="font-size: 14px;">
             <a href="{{ route('home') }}" style="color: white; text-decoration: none; font-weight: 500;">Beranda</a>
-            <a href="#" style="color: white; text-decoration: none; font-weight: 500;">Keunggulan</a>
-            <a href="#" style="color: white; text-decoration: none; font-weight: 500;">Katalog</a>
-            <a href="#" style="color: white; text-decoration: none; font-weight: 500;">Cara Daftar</a>
-            <a href="#" style="color: white; text-decoration: none; font-weight: 500;">Media</a>
-            <a href="#" style="color: white; text-decoration: none; font-weight: 500;">Kontak</a>
-            <a href="{{ route('enrollments.create') }}" style="color: #fbbf24; text-decoration: none; font-weight: 700;">Daftar Kursus</a>
+            <a href="{{ route('keunggulan') }}" style="color: white; text-decoration: none; font-weight: 500;">Keunggulan</a>
+            <a href="{{ route('katalog') }}" style="color: white; text-decoration: none; font-weight: 500;">Katalog</a>
+            <a href="{{ route('cara-daftar') }}" style="color: white; text-decoration: none; font-weight: 500;">Cara Daftar</a>
+            <a href="{{ route('media') }}" style="color: white; text-decoration: none; font-weight: 500;">Media</a>
+            <a href="{{ route('kontak') }}" style="color: white; text-decoration: none; font-weight: 500;">Kontak</a>
+            
+            <!-- Menu Khusus Setelah Login -->
+            @auth
+                <a href="{{ route('profile.index') }}" style="color: white; text-decoration: none; font-weight: 500;">Profil Saya</a>
+                <form action="{{ route('logout') }}" method="POST" style="display:inline;">
+                    @csrf
+                    <button type="submit" style="background:none; border:none; color: #fbbf24; font-weight:700; cursor:pointer; padding: 0;">Logout</button>
+                </form>
+            @else
+                <a href="{{ route('login') }}" style="color: #fbbf24; text-decoration: none; font-weight: 700;">Login</a>
+            @endauth
         </div>
     </nav>
 </header>
