@@ -45,4 +45,53 @@ class EnrollmentController extends Controller
         return redirect()->route('enrollments.index')
             ->with('success', 'Pendaftaran berhasil disimpan.');
     }
+
+    public function publicRegister()
+    {
+        $courses = Course::where('status', 'open')->get();
+        return view('enrollments.public-register', compact('courses'));
+    }
+
+    public function publicRegisterStore(Request $request)
+    {
+        $data = $request->validate([
+            'course_id' => ['required', 'exists:courses,id'],
+            'name' => ['required', 'string', 'max:100'],
+            'email' => ['required', 'email', 'max:120'],
+            'phone' => ['required', 'string', 'max:20'],
+            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ]);
+
+        $participant = Participant::where('email', $data['email'])->first();
+
+        if (!$participant) {
+            $photoPath = null;
+            if ($request->hasFile('photo')) {
+                $photoPath = $request->file('photo')->store('participants', 'public');
+            }
+
+            $participant = Participant::create([
+                'name' => $data['name'],
+                'email' => $data['email'],
+                'phone' => $data['phone'],
+                'photo' => $photoPath,
+            ]);
+        }
+
+        $exists = Enrollment::where('participant_id', $participant->id)
+                            ->where('course_id', $data['course_id'])
+                            ->exists();
+
+        if ($exists) {
+            return back()->withErrors(['course_id' => 'Anda sudah terdaftar di kursus ini.'])->withInput();
+        }
+
+        Enrollment::create([
+            'participant_id' => $participant->id,
+            'course_id' => $data['course_id'],
+            'status' => 'registered',
+        ]);
+
+        return back()->with('success', 'Pendaftaran berhasil! Silakan cek email Anda.');
+    }
 }

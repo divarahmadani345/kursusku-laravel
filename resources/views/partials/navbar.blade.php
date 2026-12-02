@@ -5,16 +5,23 @@
     </div>
     
     <nav style="background-color: #172554; padding: 15px 0;">
-        <div class="container d-flex justify-content-center flex-wrap gap-3" style="font-size: 14px;">
+        <div class="container d-flex justify-content-center flex-wrap gap-3 align-items-center" style="font-size: 14px;">
             <a href="{{ route('home') }}" style="color: white; text-decoration: none; font-weight: 500;">Beranda</a>
             <a href="{{ route('keunggulan') }}" style="color: white; text-decoration: none; font-weight: 500;">Keunggulan</a>
             <a href="{{ route('katalog') }}" style="color: white; text-decoration: none; font-weight: 500;">Katalog</a>
             <a href="{{ route('cara-daftar') }}" style="color: white; text-decoration: none; font-weight: 500;">Cara Daftar</a>
-            <a href="{{ route('media') }}" style="color: white; text-decoration: none; font-weight: 500;">Media</a>
-            <a href="{{ route('kontak') }}" style="color: white; text-decoration: none; font-weight: 500;">Kontak</a>
             
+            <!-- Menu Daftar Publik (BARU) -->
+            <a href="{{ route('public.register') }}" style="color: white; text-decoration: none; font-weight: 500;">Daftar Publik</a>
+
             <!-- Menu Khusus Setelah Login -->
             @auth
+                <a href="{{ route('dashboard') }}" style="color: white; text-decoration: none; font-weight: 500;">Dashboard</a>
+                
+                @if(Auth::user()->role === 'admin')
+                    <a href="{{ route('courses.index') }}" style="color: white; text-decoration: none; font-weight: 500;">Kelola Kursus</a>
+                @endif
+
                 <a href="{{ route('profile.index') }}" style="color: white; text-decoration: none; font-weight: 500;">Profil Saya</a>
                 <form action="{{ route('logout') }}" method="POST" style="display:inline;">
                     @csrf

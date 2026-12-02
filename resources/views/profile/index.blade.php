@@ -68,7 +68,8 @@
                     
                     <div class="d-flex justify-content-between mb-2">
                         <span class="text-muted small">Role</span>
-                        <span class="badge bg-success">Admin</span>
+                        <!-- BAGIAN INI SUDAH DIPERBAIKI (Diambil dari Database) -->
+                        <span class="badge bg-success">{{ ucfirst($user->role) }}</span>
                     </div>
                     <div class="d-flex justify-content-between mb-2">
                         <span class="text-muted small">Status</span>

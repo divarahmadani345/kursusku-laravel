@@ -6,68 +6,71 @@ use App\Http\Controllers\CourseController;
 use App\Http\Controllers\EnrollmentController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ParticipantController;
 
 // --- Rute Halaman Utama & Statis ---
-Route::get('/', function () {
-    return view('home');
-})->name('home');
+Route::get('/', function () { return view('home'); })->name('home');
+Route::get('/alur-mvc', function () { return view('alur'); })->name('alur');
+Route::get('/keunggulan', function () { return view('keunggulan'); })->name('keunggulan');
+Route::get('/katalog', function () { return view('katalog'); })->name('katalog');
+Route::get('/cara-daftar', function () { return view('cara-daftar'); })->name('cara-daftar');
+Route::get('/media', function () { return view('media'); })->name('media');
+Route::get('/kontak', function () { return view('kontak'); })->name('kontak');
 
-Route::get('/alur-mvc', function () {
-    return view('alur');
-})->name('alur');
-
-// --- Rute Halaman Statis Navbar ---
-Route::get('/keunggulan', function () {
-    return view('keunggulan');
-})->name('keunggulan');
-
-Route::get('/katalog', function () {
-    return view('katalog');
-})->name('katalog');
-
-Route::get('/cara-daftar', function () {
-    return view('cara-daftar');
-})->name('cara-daftar');
-
-Route::get('/media', function () {
-    return view('media');
-})->name('media');
-
-Route::get('/kontak', function () {
-    return view('kontak');
-})->name('kontak');
+// --- Rute Registrasi Publik (Visitor Tanpa Login) ---
+Route::get('/register-course', [EnrollmentController::class, 'publicRegister'])->name('public.register');
+Route::post('/register-course', [EnrollmentController::class, 'publicRegisterStore'])->name('public.register.store');
 
 // --- Rute Autentikasi (Login & Logout) ---
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login')->middleware('guest');
 Route::post('/login', [AuthController::class, 'login'])->middleware('guest');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
 
-// --- Rute yang Dilindungi (Hanya bisa diakses setelah Login) ---
-Route::middleware('auth')->group(function () {
+// --- Rute yang Dilindungi (Harus Login) ---
+Route::middleware(['auth'])->group(function () {
     
-    // Rute Profil
-    Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
-    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
+    // ==========================================
+    // HAK AKSES: ADMIN & OPERATOR
+    // ==========================================
+    // Menggunakan middleware 'role' milikmu yang menerima multiple role
+    Route::middleware(['role:admin,operator'])->group(function () {
+        
+        Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    // Rute Availability (Ajax Dummy dari Pertemuan 9)
-    Route::get('/courses/{course}/availability', function (int $course) {
-        $availability = [
-            1 => ['course' => 'Web Dasar',     'remaining' => 12],
-            2 => ['course' => 'PHP Dasar',     'remaining' => 8],
-            3 => ['course' => 'Laravel Dasar', 'remaining' => 4],
-        ];
+        Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
+        Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+        Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
 
-        abort_unless(isset($availability[$course]), 404);
+        Route::resource('enrollments', EnrollmentController::class)->only(['index', 'create', 'store']);
+        Route::get('/pendaftaran', [EnrollmentController::class, 'create'])->name('enrollments.create.alias');
 
-        return response()->json($availability[$course]);
-    })->name('courses.availability');
+        Route::get('/courses/{course}/availability', function (int $course) {
+            $availability = [
+                1 => ['course' => 'Web Dasar',     'remaining' => 12],
+                2 => ['course' => 'PHP Dasar',     'remaining' => 8],
+                3 => ['course' => 'Laravel Dasar', 'remaining' => 4],
+            ];
+            abort_unless(isset($availability[$course]), 404);
+            return response()->json($availability[$course]);
+        })->name('courses.availability');
 
-    // Rute Resource (Course & Enrollment)
-    Route::resource('courses', CourseController::class);
-    Route::resource('enrollments', EnrollmentController::class)->only(['index', 'create', 'store']);
+        // CRUD Course & Participant (Tambah, Lihat, Edit)
+        Route::resource('courses', CourseController::class)->except(['destroy']);
+        Route::resource('participants', ParticipantController::class)->except(['destroy']);
+    });
 
-    // Rute Alias untuk form pendaftaran lama
-    Route::get('/pendaftaran', [EnrollmentController::class, 'create'])->name('enrollments.create.alias');
+
+    // ==========================================
+    // HAK AKSES: HANYA ADMIN
+    // ==========================================
+    Route::middleware(['role:admin'])->group(function () {
+        
+        // Aksi Hapus HANYA untuk Admin
+        Route::delete('/courses/{course}', [CourseController::class, 'destroy'])->name('courses.destroy');
+        Route::delete('/participants/{participant}', [ParticipantController::class, 'destroy'])->name('participants.destroy');
+        
+        // Jika nanti ada fitur Kelola Akun, taruh di sini
+    });
     
 });
