@@ -37,8 +37,10 @@
         </div>
     </div>
 
-    <!-- Tombol Tambah Kursus -->
-    <div class="d-flex justify-content-end mb-3">
+    <!-- Tombol Aksi -->
+    <div class="d-flex justify-content-end gap-2 mb-3">
+        <a href="{{ route('export.course.csv') }}" class="btn btn-outline-success btn-sm">Export CSV</a>
+        <a href="{{ route('export.course.pdf') }}" class="btn btn-outline-danger btn-sm">Export PDF</a>
         <a href="{{ route('courses.create') }}" class="btn btn-success fw-bold rounded-pill px-4">Tambah Course</a>
     </div>
 

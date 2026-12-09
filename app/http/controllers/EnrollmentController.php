@@ -7,15 +7,23 @@ use App\Models\Enrollment;
 use App\Models\Participant;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use App\Helpers\AuditHelper; // Tambahan untuk Audit Log
 
 class EnrollmentController extends Controller
 {
+    /**
+     * Menampilkan daftar semua enrollment (dengan pagination).
+     */
     public function index()
     {
-        $enrollments = Enrollment::with(['participant', 'course'])->latest()->get();
+        // Menggunakan paginate(10) agar data tidak terlalu panjang
+        $enrollments = Enrollment::with(['participant', 'course'])->latest()->paginate(10);
         return view('enrollments.index', compact('enrollments'));
     }
 
+    /**
+     * Menampilkan form pendaftaran untuk Staff (Admin & Operator).
+     */
     public function create()
     {
         $participants = Participant::orderBy('name')->get();
@@ -24,6 +32,9 @@ class EnrollmentController extends Controller
         return view('enrollments.create', compact('participants', 'courses'));
     }
 
+    /**
+     * Menyimpan pendaftaran dari Staff (Admin & Operator).
+     */
     public function store(Request $request)
     {
         $data = $request->validate([
@@ -40,18 +51,27 @@ class EnrollmentController extends Controller
         ]);
 
         $data['status'] = 'registered';
-        Enrollment::create($data);
+        $enrollment = Enrollment::create($data);
+
+        // Catat Audit Log
+        AuditHelper::log('CREATE', 'Enrollment', $enrollment->id, 'Menambah Enrollment (Staff)');
 
         return redirect()->route('enrollments.index')
             ->with('success', 'Pendaftaran berhasil disimpan.');
     }
 
+    /**
+     * Menampilkan form registrasi publik (Visitor / Tanpa Login).
+     */
     public function publicRegister()
     {
         $courses = Course::where('status', 'open')->get();
         return view('enrollments.public-register', compact('courses'));
     }
 
+    /**
+     * Menyimpan registrasi publik (Visitor / Tanpa Login).
+     */
     public function publicRegisterStore(Request $request)
     {
         $data = $request->validate([
@@ -86,11 +106,14 @@ class EnrollmentController extends Controller
             return back()->withErrors(['course_id' => 'Anda sudah terdaftar di kursus ini.'])->withInput();
         }
 
-        Enrollment::create([
+        $newEnrollment = Enrollment::create([
             'participant_id' => $participant->id,
             'course_id' => $data['course_id'],
             'status' => 'registered',
         ]);
+
+        // Catat Audit Log
+        AuditHelper::log('CREATE', 'Enrollment', $newEnrollment->id, 'Pendaftaran Publik oleh ' . $participant->name);
 
         return back()->with('success', 'Pendaftaran berhasil! Silakan cek email Anda.');
     }

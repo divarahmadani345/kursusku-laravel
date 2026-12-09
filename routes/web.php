@@ -8,6 +8,8 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ParticipantController;
+use App\Http\Controllers\AuditLogController;
+use App\Http\Controllers\ExportController;
 
 // --- Rute Halaman Utama & Statis ---
 Route::get('/', function () { return view('home'); })->name('home');
@@ -31,9 +33,18 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middl
 Route::middleware(['auth'])->group(function () {
     
     // ==========================================
+    // RUTE EXPORT (Admin & Operator)
+    // ==========================================
+    Route::get('/export/course/csv', [ExportController::class, 'exportCourseCSV'])->name('export.course.csv');
+    Route::get('/export/course/pdf', [ExportController::class, 'exportCoursePDF'])->name('export.course.pdf');
+    
+    // Rute Export Enrollment
+    Route::get('/export/enrollment/csv', [ExportController::class, 'exportEnrollmentCSV'])->name('export.enrollment.csv');
+    Route::get('/export/enrollment/pdf', [ExportController::class, 'exportEnrollmentPDF'])->name('export.enrollment.pdf');
+
+    // ==========================================
     // HAK AKSES: ADMIN & OPERATOR
     // ==========================================
-    // Menggunakan middleware 'role' milikmu yang menerima multiple role
     Route::middleware(['role:admin,operator'])->group(function () {
         
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
@@ -55,9 +66,12 @@ Route::middleware(['auth'])->group(function () {
             return response()->json($availability[$course]);
         })->name('courses.availability');
 
-        // CRUD Course & Participant (Tambah, Lihat, Edit)
+        // CRUD Course & Participant (Tambah, Lihat, Edit) - Tanpa Hapus
         Route::resource('courses', CourseController::class)->except(['destroy']);
         Route::resource('participants', ParticipantController::class)->except(['destroy']);
+
+        // Rute Audit Log (Bisa dilihat Admin & Operator)
+        Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit.index');
     });
 
 
@@ -70,7 +84,6 @@ Route::middleware(['auth'])->group(function () {
         Route::delete('/courses/{course}', [CourseController::class, 'destroy'])->name('courses.destroy');
         Route::delete('/participants/{participant}', [ParticipantController::class, 'destroy'])->name('participants.destroy');
         
-        // Jika nanti ada fitur Kelola Akun, taruh di sini
     });
     
 });

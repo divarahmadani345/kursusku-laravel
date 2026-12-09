@@ -1,0 +1,25 @@
+Kode,Nama,Biaya,Kuota,Status
+LRV-101,"Laravel Dasar",500000,20,open
+SQL-101,"MySQL Dasar",350000,30,open
+UI-101,"Bootstrap UI",300000,25,draft
+JS-101,"JavaScript Dasar",400000,20,open
+AJAX-101,"jQuery dan Ajax",450000,20,draft
+API-101,"REST API Dasar",550000,18,closed
+TEST-PART,"Participant Cascade",10000,5,open
+DUMMY-1,"Kursus Dummy 1",100000,20,open
+DUMMY-2,"Kursus Dummy 2",100000,20,draft
+DUMMY-3,"Kursus Dummy 3",100000,20,draft
+DUMMY-4,"Kursus Dummy 4",100000,20,open
+DUMMY-5,"Kursus Dummy 5",100000,20,draft
+DUMMY-6,"Kursus Dummy 6",100000,20,open
+DUMMY-7,"Kursus Dummy 7",100000,20,draft
+DUMMY-8,"Kursus Dummy 8",100000,20,open
+DUMMY-9,"Kursus Dummy 9",100000,20,closed
+DUMMY-10,"Kursus Dummy 10",100000,20,draft
+DUMMY-11,"Kursus Dummy 11",100000,20,closed
+DUMMY-12,"Kursus Dummy 12",100000,20,open
+DUMMY-13,"Kursus Dummy 13",100000,20,open
+DUMMY-14,"Kursus Dummy 14",100000,20,draft
+DUMMY-15,"Kursus Dummy 15",100000,20,closed
+dcec,erefre,1000,25,draft
+yaaa,weebbbbb,5000,10,open

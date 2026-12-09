@@ -21,8 +21,7 @@ class AuthController extends Controller
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
-            // Diubah ke '/profile' agar setelah login langsung masuk ke Profil
-            return redirect()->intended('/profile')->with('success', 'Berhasil login!');
+            return redirect()->intended('/dashboard')->with('success', 'Berhasil login!');
         }
 
         return back()->withErrors([

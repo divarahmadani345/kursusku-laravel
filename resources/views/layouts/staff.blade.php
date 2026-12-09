@@ -12,8 +12,9 @@
         .navbar-staff { background: white; border-bottom: 1px solid #e9ecef; padding: 10px 0; }
         .navbar-staff .brand { font-weight: 700; color: #0f766e; font-size: 20px; }
         .navbar-staff .nav-link { color: #6c757d; font-weight: 500; }
+        .navbar-staff .nav-link:hover { color: #0f766e; }
         .navbar-staff .nav-link.active { color: #0f766e; border-bottom: 2px solid #0f766e; }
-        .user-dropdown { display: flex; align-items: center; gap: 10px; background: #e0f2f1; padding: 5px 15px; border-radius: 50px; }
+        .user-dropdown { display: flex; align-items: center; gap: 10px; background: #e0f2f1; padding: 5px 15px; border-radius: 50px; cursor: pointer; }
         .user-dropdown .avatar { width: 30px; height: 30px; background: #0f766e; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 14px; }
     </style>
 </head>
@@ -24,7 +25,7 @@
         <div class="container d-flex justify-content-between align-items-center">
             <!-- Logo -->
             <a class="navbar-brand brand d-flex align-items-center gap-2" href="{{ route('dashboard') }}">
-                <img src="https://via.placeholder.com/30" alt="Logo" class="rounded"> KursusKu
+                <i class="bi bi-mortarboard-fill"></i> KursusKu
             </a>
 
             <!-- Menu Tengah -->
@@ -33,6 +34,11 @@
                 <a href="{{ route('courses.index') }}" class="nav-link">Course</a>
                 <a href="{{ route('participants.index') }}" class="nav-link">Participant</a>
                 <a href="{{ route('enrollments.index') }}" class="nav-link">Enrollment</a>
+                
+                {{-- Menu Audit Log (Bisa diakses Admin & Operator) --}}
+                <a href="{{ route('audit.index') }}" class="nav-link">Audit Log</a>
+
+                {{-- Menu Akun Staff (Hanya Admin) --}}
                 @if(Auth::user()->role === 'admin')
                     <a href="#" class="nav-link">Akun Staff</a>
                 @endif
